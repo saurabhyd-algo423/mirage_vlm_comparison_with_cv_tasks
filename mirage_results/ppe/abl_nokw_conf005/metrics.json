@@ -1,0 +1,223 @@
+{
+  "task": "ppe",
+  "model": "abl_nokw_conf005",
+  "timing_cpu": {
+    "n_images": 60,
+    "mean_latency_ms": 1642.3952066649993,
+    "median_latency_ms": 1588.8724499964155,
+    "fps": 0.6088668524736939
+  },
+  "unmapped_names_top": {
+    "box": 165,
+    "books": 111,
+    "cable": 111,
+    "wooden planks": 101,
+    "shelving unit": 93,
+    "shelf": 81,
+    "glove": 72,
+    "shipping container": 58,
+    "wheel": 51,
+    "text": 50,
+    "bicycle": 44,
+    "blue text": 38,
+    "ceiling light": 36,
+    "book": 34,
+    "cyclist": 24,
+    "life jacket": 23,
+    "gloves": 20,
+    "workers": 18,
+    "watermark": 16,
+    "cardboard box": 12,
+    "suspenders": 11,
+    "wooden floor": 11,
+    "jeans": 10,
+    "cloud": 10,
+    "boxes": 9,
+    "sky": 8,
+    "railing": 8,
+    "yellow glove": 8,
+    "metal shelving unit": 7,
+    "pants": 6,
+    "sun": 6,
+    "jacket": 5,
+    "watch": 5,
+    "yellow jacket": 5,
+    "concrete ground": 5,
+    "cabinet": 5,
+    "vest": 4,
+    "power line": 4,
+    "metal shelving": 4,
+    "shirt": 3
+  },
+  "mirage_config": {
+    "keywords": false,
+    "conf": 0.05,
+    "limit": 60
+  },
+  "all_classes": {
+    "classes": {
+      "Person": {
+        "class_id": 0,
+        "map50": 0.34146390347536776,
+        "map50_95": 0.12301619497505834,
+        "precision": 0.8846153846153846,
+        "recall": 0.3484848484848485,
+        "f1": 0.5,
+        "conf": 0.499,
+        "n_gt": 66,
+        "tp": 23,
+        "fp": 3
+      },
+      "Helmet": {
+        "class_id": 1,
+        "map50": 0.10891089108910891,
+        "map50_95": 0.06386138613861386,
+        "precision": 1.0,
+        "recall": 0.1,
+        "f1": 0.18181818181818182,
+        "conf": 0.485,
+        "n_gt": 60,
+        "tp": 6,
+        "fp": 0
+      },
+      "Shoes": {
+        "class_id": 3,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": null,
+        "n_gt": 80,
+        "tp": 0,
+        "fp": 0
+      },
+      "No-Shoes": {
+        "class_id": 4,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": null,
+        "n_gt": 10,
+        "tp": 0,
+        "fp": 0
+      },
+      "Goggles": {
+        "class_id": 5,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": null,
+        "n_gt": 1,
+        "tp": 0,
+        "fp": 0
+      },
+      "No-Goggles": {
+        "class_id": 6,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": null,
+        "n_gt": 2,
+        "tp": 0,
+        "fp": 0
+      },
+      "Harness": {
+        "class_id": 7,
+        "map50": 0.039603960396039604,
+        "map50_95": 0.015841584158415842,
+        "precision": 1.0,
+        "recall": 0.03125,
+        "f1": 0.06060606060606061,
+        "conf": 0.624,
+        "n_gt": 64,
+        "tp": 2,
+        "fp": 0
+      }
+    },
+    "mean": {
+      "map50": 0.06999696499435946,
+      "map50_95": 0.028959880753155438,
+      "precision": 0.41208791208791207,
+      "recall": 0.06853354978354978,
+      "f1": 0.10606060606060606
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "Person": {
+        "class_id": 0,
+        "map50": 0.34146390347536776,
+        "map50_95": 0.12301619497505834,
+        "precision": 0.8846153846153846,
+        "recall": 0.3484848484848485,
+        "f1": 0.5,
+        "conf": 0.499,
+        "n_gt": 66,
+        "tp": 23,
+        "fp": 3
+      },
+      "Helmet": {
+        "class_id": 1,
+        "map50": 0.10891089108910891,
+        "map50_95": 0.06386138613861386,
+        "precision": 1.0,
+        "recall": 0.1,
+        "f1": 0.18181818181818182,
+        "conf": 0.485,
+        "n_gt": 60,
+        "tp": 6,
+        "fp": 0
+      },
+      "Shoes": {
+        "class_id": 3,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": null,
+        "n_gt": 80,
+        "tp": 0,
+        "fp": 0
+      },
+      "Goggles": {
+        "class_id": 5,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": null,
+        "n_gt": 1,
+        "tp": 0,
+        "fp": 0
+      },
+      "Harness": {
+        "class_id": 7,
+        "map50": 0.039603960396039604,
+        "map50_95": 0.015841584158415842,
+        "precision": 1.0,
+        "recall": 0.03125,
+        "f1": 0.06060606060606061,
+        "conf": 0.624,
+        "n_gt": 64,
+        "tp": 2,
+        "fp": 0
+      }
+    },
+    "mean": {
+      "map50": 0.09799575099210325,
+      "map50_95": 0.04054383305441761,
+      "precision": 0.5769230769230769,
+      "recall": 0.0959469696969697,
+      "f1": 0.1484848484848485
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "task": "mobile",
+  "model": "abl_kw_conf005",
+  "timing_cpu": {
+    "n_images": 100,
+    "mean_latency_ms": 4281.863517995225,
+    "median_latency_ms": 4085.9798000310548,
+    "fps": 0.23354317478764514
+  },
+  "unmapped_names_top": {
+    "car": 240,
+    "tree": 187,
+    "window": 110,
+    "ceiling light": 102,
+    "person": 76,
+    "man": 75,
+    "chair": 72,
+    "plant": 64,
+    "building": 60,
+    "palm tree": 52,
+    "hand": 51,
+    "bottle": 42,
+    "woman": 38,
+    "sign": 37,
+    "books": 35,
+    "bench": 31,
+    "flower": 29,
+    "framed picture": 29,
+    "text": 28,
+    "wall outlet": 23,
+    "flag": 23,
+    "crowd": 22,
+    "wall": 22,
+    "door": 21,
+    "text overlay": 20,
+    "glove": 20,
+    "book": 19,
+    "balloon": 18,
+    "curtain": 16,
+    "plate": 16,
+    "smartphone screen": 15,
+    "traffic light": 14,
+    "clock": 14,
+    "table": 13,
+    "shoe": 12,
+    "wine glass": 12,
+    "logo": 11,
+    "desk": 11,
+    "pedestrian": 10,
+    "shirt": 9
+  },
+  "mirage_config": {
+    "keywords": true,
+    "conf": 0.05,
+    "limit": 0
+  },
+  "all_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.05717368147150418,
+        "map50_95": 0.034479749986516636,
+        "precision": 0.18681318681318682,
+        "recall": 0.1504424778761062,
+        "f1": 0.16666666666666669,
+        "conf": 0.257,
+        "n_gt": 113,
+        "tp": 17,
+        "fp": 74
+      }
+    },
+    "mean": {
+      "map50": 0.05717368147150418,
+      "map50_95": 0.034479749986516636,
+      "precision": 0.18681318681318682,
+      "recall": 0.1504424778761062,
+      "f1": 0.16666666666666669
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.05717368147150418,
+        "map50_95": 0.034479749986516636,
+        "precision": 0.18681318681318682,
+        "recall": 0.1504424778761062,
+        "f1": 0.16666666666666669,
+        "conf": 0.257,
+        "n_gt": 113,
+        "tp": 17,
+        "fp": 74
+      }
+    },
+    "mean": {
+      "map50": 0.05717368147150418,
+      "map50_95": 0.034479749986516636,
+      "precision": 0.18681318681318682,
+      "recall": 0.1504424778761062,
+      "f1": 0.16666666666666669
+    }
+  }
+}

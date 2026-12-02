@@ -1,0 +1,7 @@
+model,n_plates,exact_matches,exact_match_rate,within_1_char,cer,char_accuracy,empty_outputs,valid_plate_format,median_latency_ms
+mirage_raw,65,5,0.0769,12,0.6828,0.3172,27,11,11512.6
+mirage_plate_fixed,65,10,0.1538,16,0.6181,0.3819,12,18,11512.6
+easyocr,65,14,0.2154,21,0.2929,0.7071,1,16,1197.6
+easyocr_plate_fixed,65,22,0.3385,35,0.2411,0.7589,1,48,1197.6
+fast_plate_ocr,65,19,0.2923,38,0.1958,0.8042,0,45,39.0
+fast_plate_ocr_plate_fixed,65,23,0.3538,33,0.199,0.801,0,52,39.0

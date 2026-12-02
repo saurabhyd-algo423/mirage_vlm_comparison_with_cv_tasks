@@ -1,0 +1,127 @@
+{
+  "task": "object_detection",
+  "model": "abl_nokw_conf005",
+  "timing_cpu": {
+    "n_images": 60,
+    "mean_latency_ms": 1781.2234483358527,
+    "median_latency_ms": 1457.4068000074476,
+    "fps": 0.5614118772882044
+  },
+  "unmapped_names_top": {
+    "window": 131,
+    "text overlay": 93,
+    "tree": 87,
+    "tile": 68,
+    "text": 53,
+    "metal sheet": 36,
+    "wheel": 36,
+    "wall": 34,
+    "watermark": 32,
+    "shadow": 27,
+    "cable": 23,
+    "floor": 21,
+    "building": 20,
+    "chair": 18,
+    "black pipe": 17,
+    "chimney": 17,
+    "street": 12,
+    "shoe": 11,
+    "sign": 10,
+    "pipe": 10,
+    "tent": 10,
+    "tiled floor": 10,
+    "metal rod": 10,
+    "blinds": 9,
+    "ceiling light": 9,
+    "white pipe": 7,
+    "wooden pallet": 5,
+    "concrete floor": 5,
+    "box": 4,
+    "fabric": 4,
+    "camera": 4,
+    "pavement": 3,
+    "grass": 3,
+    "hand": 3,
+    "carpet": 3,
+    "white pleated fabric": 3,
+    "roof": 3,
+    "curtain": 3,
+    "fire extinguisher": 2,
+    "sidewalk": 2
+  },
+  "mirage_config": {
+    "keywords": false,
+    "conf": 0.05,
+    "limit": 60
+  },
+  "all_classes": {
+    "classes": {
+      "person": {
+        "class_id": 0,
+        "map50": 0.2544405331569774,
+        "map50_95": 0.10284904830705842,
+        "precision": 0.7692307692307693,
+        "recall": 0.2564102564102564,
+        "f1": 0.38461538461538464,
+        "conf": 0.509,
+        "n_gt": 39,
+        "tp": 10,
+        "fp": 3
+      },
+      "gate closed": {
+        "class_id": 11,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": 0.33348348556787016,
+        "n_gt": 44,
+        "tp": 0,
+        "fp": 1
+      }
+    },
+    "mean": {
+      "map50": 0.1272202665784887,
+      "map50_95": 0.05142452415352921,
+      "precision": 0.38461538461538464,
+      "recall": 0.1282051282051282,
+      "f1": 0.19230769230769232
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "person": {
+        "class_id": 0,
+        "map50": 0.2544405331569774,
+        "map50_95": 0.10284904830705842,
+        "precision": 0.7692307692307693,
+        "recall": 0.2564102564102564,
+        "f1": 0.38461538461538464,
+        "conf": 0.509,
+        "n_gt": 39,
+        "tp": 10,
+        "fp": 3
+      },
+      "gate closed": {
+        "class_id": 11,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": 0.33348348556787016,
+        "n_gt": 44,
+        "tp": 0,
+        "fp": 1
+      }
+    },
+    "mean": {
+      "map50": 0.1272202665784887,
+      "map50_95": 0.05142452415352921,
+      "precision": 0.38461538461538464,
+      "recall": 0.1282051282051282,
+      "f1": 0.19230769230769232
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "task": "object_detection",
+  "model": "mirage",
+  "timing_cpu": {
+    "n_images": 369,
+    "mean_latency_ms": 1520.282605420331,
+    "median_latency_ms": 1325.5100999958813,
+    "fps": 0.6577724407519073
+  },
+  "unmapped_names_top": {
+    "text": 316,
+    "text overlay": 208,
+    "building": 98,
+    "wall": 95,
+    "sign": 92,
+    "window": 76,
+    "floor": 67,
+    "tiled floor": 65,
+    "watermark": 62,
+    "screen": 37,
+    "logo": 35,
+    "shoe": 35,
+    "metal sheet": 31,
+    "tiled wall": 23,
+    "pavement": 20,
+    "box": 18,
+    "camera": 18,
+    "hand": 18,
+    "panel": 16,
+    "banner": 16,
+    "billboard": 15,
+    "tree": 14,
+    "wheel": 13,
+    "tent": 13,
+    "smartphone": 12,
+    "metal frame": 11,
+    "street": 9,
+    "table": 9,
+    "whiteboard": 8,
+    "bottle": 8,
+    "text label": 8,
+    "paper": 6,
+    "book": 6,
+    "blinds": 5,
+    "roof": 5,
+    "page": 5,
+    "light fixture": 5,
+    "sneakers": 5,
+    "balcony": 4,
+    "pipe": 4
+  },
+  "mirage_config": {
+    "keywords": false,
+    "conf": -1.0,
+    "limit": 0
+  },
+  "all_classes": {
+    "classes": {
+      "person": {
+        "class_id": 0,
+        "map50": 0.27163152473485913,
+        "map50_95": 0.10768223126748606,
+        "precision": 0.49390243902439024,
+        "recall": 0.3568281938325991,
+        "f1": 0.4143222506393862,
+        "conf": 0.347,
+        "n_gt": 454,
+        "tp": 162,
+        "fp": 166
+      },
+      "motorbike": {
+        "class_id": 7,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": 0.373,
+        "n_gt": 2,
+        "tp": 0,
+        "fp": 1
+      },
+      "gate open": {
+        "class_id": 10,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": 0.40435787454878086,
+        "n_gt": 143,
+        "tp": 0,
+        "fp": 1
+      },
+      "gate closed": {
+        "class_id": 11,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": 0.28570951481872786,
+        "n_gt": 157,
+        "tp": 0,
+        "fp": 1
+      }
+    },
+    "mean": {
+      "map50": 0.06790788118371478,
+      "map50_95": 0.026920557816871516,
+      "precision": 0.12347560975609756,
+      "recall": 0.08920704845814978,
+      "f1": 0.10358056265984655
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "person": {
+        "class_id": 0,
+        "map50": 0.27163152473485913,
+        "map50_95": 0.10768223126748606,
+        "precision": 0.49390243902439024,
+        "recall": 0.3568281938325991,
+        "f1": 0.4143222506393862,
+        "conf": 0.347,
+        "n_gt": 454,
+        "tp": 162,
+        "fp": 166
+      },
+      "motorbike": {
+        "class_id": 7,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": 0.373,
+        "n_gt": 2,
+        "tp": 0,
+        "fp": 1
+      },
+      "gate open": {
+        "class_id": 10,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": 0.40435787454878086,
+        "n_gt": 143,
+        "tp": 0,
+        "fp": 1
+      },
+      "gate closed": {
+        "class_id": 11,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": 0.28570951481872786,
+        "n_gt": 157,
+        "tp": 0,
+        "fp": 1
+      }
+    },
+    "mean": {
+      "map50": 0.06790788118371478,
+      "map50_95": 0.026920557816871516,
+      "precision": 0.12347560975609756,
+      "recall": 0.08920704845814978,
+      "f1": 0.10358056265984655
+    }
+  }
+}

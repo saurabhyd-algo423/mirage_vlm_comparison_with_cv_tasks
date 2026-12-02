@@ -1,0 +1,39 @@
+{
+  "model": "yolov11_cls",
+  "n_images": 150,
+  "classification": {
+    "per_class": {
+      "fire": {
+        "precision": 0.8074074074074075,
+        "recall": 0.8861788617886179,
+        "f1": 0.8449612403100776,
+        "tp": 109,
+        "fp": 26,
+        "fn": 14
+      },
+      "smoke": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 27
+      }
+    },
+    "accuracy": 0.7266666666666667,
+    "mean_precision": 0.40370370370370373,
+    "mean_recall": 0.44308943089430897,
+    "mean_f1": 0.4224806201550388,
+    "hazard_recall": 0.9,
+    "pred_distribution": {
+      "fire": 135,
+      "smoke": 0,
+      "normal": 15
+    }
+  },
+  "timing_cpu": {
+    "mean_latency_ms": 70.35556000191718,
+    "median_latency_ms": 50.996950012631714,
+    "fps": 14.213517737230008
+  }
+}

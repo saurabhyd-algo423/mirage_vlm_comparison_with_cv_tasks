@@ -1,0 +1,31 @@
+# This repo is PUBLIC. Everything is ignored by default and only code + summary results are
+# allowed back in. Images, model weights, notebooks, per-image predictions and anything containing
+# real vehicle plate numbers stay local.
+/*
+!/.gitignore
+!/README.md
+
+!/benchmark/
+/benchmark/*
+!/benchmark/*.py
+!/benchmark/README.md
+!/benchmark/requirements.txt
+# contains real plate numbers and image hashes
+/benchmark/anpr_annotations.py
+
+!/mirage_results/
+/mirage_results/*
+!/mirage_results/COMPARISON.md
+!/mirage_results/detection_comparison.csv
+!/mirage_results/fire_smoke_comparison.csv
+!/mirage_results/fire_smoke_box_detection.csv
+!/mirage_results/anpr/
+/mirage_results/anpr/*
+!/mirage_results/anpr/anpr_summary_comparison.csv
+# per-run summary metrics (needed by make_report.py); per-image predictions stay local
+!/mirage_results/*/
+/mirage_results/*/*/*
+!/mirage_results/*/*/metrics.json
+
+__pycache__/
+*.pyc

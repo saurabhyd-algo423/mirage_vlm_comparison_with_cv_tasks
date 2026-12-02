@@ -1,0 +1,103 @@
+{
+  "task": "mobile",
+  "model": "abl_nokw_conf005",
+  "timing_cpu": {
+    "n_images": 100,
+    "mean_latency_ms": 4197.036914000055,
+    "median_latency_ms": 4275.059150008019,
+    "fps": 0.23826333208180758
+  },
+  "unmapped_names_top": {
+    "car": 221,
+    "tree": 215,
+    "chair": 110,
+    "ceiling light": 100,
+    "window": 93,
+    "man": 89,
+    "building": 76,
+    "flower": 66,
+    "text": 65,
+    "hand": 62,
+    "palm tree": 52,
+    "plant": 50,
+    "crowd": 49,
+    "woman": 40,
+    "books": 40,
+    "sign": 39,
+    "person": 38,
+    "watch": 37,
+    "bottle": 37,
+    "bench": 33,
+    "framed picture": 31,
+    "wall": 30,
+    "glove": 28,
+    "shoe": 28,
+    "text overlay": 25,
+    "door": 24,
+    "wall outlet": 23,
+    "flag": 23,
+    "logo": 20,
+    "watch face": 20,
+    "shirt": 19,
+    "balloon": 18,
+    "table": 16,
+    "curtain": 16,
+    "vertical line": 16,
+    "fingers": 16,
+    "plate": 15,
+    "watch band": 14,
+    "apple": 13,
+    "wine glass": 12
+  },
+  "mirage_config": {
+    "keywords": false,
+    "conf": 0.05,
+    "limit": 0
+  },
+  "all_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.03696155329818696,
+        "map50_95": 0.009651750889374651,
+        "precision": 0.35,
+        "recall": 0.061946902654867256,
+        "f1": 0.10526315789473685,
+        "conf": 0.211,
+        "n_gt": 113,
+        "tp": 7,
+        "fp": 13
+      }
+    },
+    "mean": {
+      "map50": 0.03696155329818696,
+      "map50_95": 0.009651750889374651,
+      "precision": 0.35,
+      "recall": 0.061946902654867256,
+      "f1": 0.10526315789473685
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.03696155329818696,
+        "map50_95": 0.009651750889374651,
+        "precision": 0.35,
+        "recall": 0.061946902654867256,
+        "f1": 0.10526315789473685,
+        "conf": 0.211,
+        "n_gt": 113,
+        "tp": 7,
+        "fp": 13
+      }
+    },
+    "mean": {
+      "map50": 0.03696155329818696,
+      "map50_95": 0.009651750889374651,
+      "precision": 0.35,
+      "recall": 0.061946902654867256,
+      "f1": 0.10526315789473685
+    }
+  }
+}

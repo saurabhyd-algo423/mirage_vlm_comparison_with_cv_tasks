@@ -1,0 +1,39 @@
+{
+  "model": "siglip2_classifier",
+  "n_images": 150,
+  "classification": {
+    "per_class": {
+      "fire": {
+        "precision": 0.8613861386138614,
+        "recall": 0.7073170731707317,
+        "f1": 0.7767857142857142,
+        "tp": 87,
+        "fp": 14,
+        "fn": 36
+      },
+      "smoke": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 27
+      }
+    },
+    "accuracy": 0.58,
+    "mean_precision": 0.4306930693069307,
+    "mean_recall": 0.35365853658536583,
+    "mean_f1": 0.3883928571428571,
+    "hazard_recall": 0.7,
+    "pred_distribution": {
+      "fire": 101,
+      "smoke": 4,
+      "normal": 45
+    }
+  },
+  "timing_cpu": {
+    "mean_latency_ms": 266.40882733355585,
+    "median_latency_ms": 262.04814997618087,
+    "fps": 3.753629374855342
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "n_images_with_single_gate_state": 300,
+  "gt_distribution": {
+    "open": 143,
+    "closed": 157
+  },
+  "yolo": {
+    "n": 300,
+    "accuracy": 0.9966666666666667,
+    "open": {
+      "precision": 0.9930555555555556,
+      "recall": 1.0,
+      "f1": 0.9965156794425087
+    },
+    "closed": {
+      "precision": 1.0,
+      "recall": 0.9936305732484076,
+      "f1": 0.9968051118210862
+    },
+    "macro_f1": 0.9966603956317974
+  },
+  "mirage": {
+    "n": 300,
+    "accuracy": 0.4766666666666667,
+    "open": {
+      "precision": 0.4766666666666667,
+      "recall": 1.0,
+      "f1": 0.6455981941309256
+    },
+    "closed": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "macro_f1": 0.3227990970654628
+  },
+  "mirage_median_latency_ms_cpu": 1109.457000013208
+}

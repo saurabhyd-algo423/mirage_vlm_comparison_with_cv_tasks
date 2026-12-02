@@ -1,0 +1,114 @@
+{
+  "task": "object_detection",
+  "model": "abl_kw_conf005",
+  "timing_cpu": {
+    "n_images": 60,
+    "mean_latency_ms": 1661.1759383318713,
+    "median_latency_ms": 1491.6749499680009,
+    "fps": 0.601983195713866
+  },
+  "unmapped_names_top": {
+    "window": 249,
+    "carpet": 151,
+    "watermark": 59,
+    "metal sheet": 43,
+    "tree": 30,
+    "bicycle handle": 28,
+    "wheel": 28,
+    "text overlay": 28,
+    "wall": 25,
+    "hand": 18,
+    "bicycle wheel": 8,
+    "text": 7,
+    "roof": 6,
+    "building": 4,
+    "text block": 3,
+    "gate blocks": 3,
+    "street": 2,
+    "carpet bath": 2,
+    "floor": 2,
+    "tiled floor": 2,
+    "bathroom": 1,
+    "carpet bathroom": 1,
+    "box": 1,
+    "tool": 1,
+    "concrete floor": 1,
+    "grass": 1,
+    "light": 1
+  },
+  "mirage_config": {
+    "keywords": true,
+    "conf": 0.05,
+    "limit": 60
+  },
+  "all_classes": {
+    "classes": {
+      "person": {
+        "class_id": 0,
+        "map50": 0.2084471156145715,
+        "map50_95": 0.076407465728656,
+        "precision": 0.4782608695652174,
+        "recall": 0.28205128205128205,
+        "f1": 0.3548387096774194,
+        "conf": 0.371,
+        "n_gt": 39,
+        "tp": 11,
+        "fp": 12
+      },
+      "gate closed": {
+        "class_id": 11,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": null,
+        "n_gt": 44,
+        "tp": 0,
+        "fp": 0
+      }
+    },
+    "mean": {
+      "map50": 0.10422355780728575,
+      "map50_95": 0.038203732864328,
+      "precision": 0.2391304347826087,
+      "recall": 0.14102564102564102,
+      "f1": 0.1774193548387097
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "person": {
+        "class_id": 0,
+        "map50": 0.2084471156145715,
+        "map50_95": 0.076407465728656,
+        "precision": 0.4782608695652174,
+        "recall": 0.28205128205128205,
+        "f1": 0.3548387096774194,
+        "conf": 0.371,
+        "n_gt": 39,
+        "tp": 11,
+        "fp": 12
+      },
+      "gate closed": {
+        "class_id": 11,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "conf": null,
+        "n_gt": 44,
+        "tp": 0,
+        "fp": 0
+      }
+    },
+    "mean": {
+      "map50": 0.10422355780728575,
+      "map50_95": 0.038203732864328,
+      "precision": 0.2391304347826087,
+      "recall": 0.14102564102564102,
+      "f1": 0.1774193548387097
+    }
+  }
+}
