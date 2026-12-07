@@ -22,6 +22,7 @@
 !/mirage_results/anpr/
 /mirage_results/anpr/*
 !/mirage_results/anpr/anpr_summary_comparison.csv
+!/mirage_results/anpr/anpr_pipeline_summary.csv
 # per-run summary metrics (needed by make_report.py); per-image predictions stay local
 !/mirage_results/*/
 /mirage_results/*/*/*
@@ -29,3 +30,15 @@
 
 __pycache__/
 *.pyc
+
+# split manifests: phone (public YouTube titles / hp_ mp_ lp_ ids) + test-set summary only.
+# Other tasks' per-image manifests stay local (file names can carry people / site info); .txt/.yaml hold local paths.
+!/splits/
+/splits/*
+!/splits/test_sets_summary.json
+!/splits/phone/
+/splits/phone/*
+!/splits/phone/manifest_current.csv
+!/splits/phone/manifest_proposed.csv
+!/splits/phone/leakage_report.md
+!/splits/phone/summary.json

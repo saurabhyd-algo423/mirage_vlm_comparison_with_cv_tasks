@@ -45,3 +45,13 @@ Every model also gets a `_plate_fixed` variant (Indian plate-format character co
 ```
 Uses the full 100-image test split in `..\mob_detection_data\og_data\test` (the split phone_detect_v2 was trained
 against; `mobile_poc\test` only holds a partial, mismatched copy). YOLO runs at imgsz 960, as trained.
+
+## ANPR — deployed pipeline vs. Mirage on the detector's crops
+```powershell
+.venv\Scripts\python benchmark\run_anpr_pipeline.py --crop-mode pipeline --models paddle mirage fast_plate_ocr easyocr   # all readers on the exact detector crops
+.venv_paddle\Scripts\python benchmark\run_paddle_pipeline.py              # deployed anpr.py (unchanged), end to end + OCR-only
+.venv\Scripts\python benchmark\make_report.py                             # adds the section + anpr_pipeline_summary.csv
+```
+`.venv_paddle` = separate env with `paddleocr==3.8.0 paddlepaddle==3.2.2 onnxruntime opencv-python`
+(PaddlePaddle 3.3.x crashes on Windows CPU in oneDNN).
+

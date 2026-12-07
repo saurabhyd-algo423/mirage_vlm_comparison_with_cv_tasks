@@ -93,6 +93,14 @@ def summary_section():
             rows.append(f"| ANPR (plate reading) | fast-plate-ocr | exact plates (of {b['n_plates']}) | "
                         f"**{b['exact_matches']}** | {mm['exact_matches']} | {float(b['median_latency_ms']):.0f} ms | "
                         f"{float(mm['median_latency_ms']) / 1000:.1f} s | fast-plate-ocr |")
+    pr = _pipeline_results()
+    if pr:
+        s, timing, mir = pr
+        rows.append(f"| ANPR (deployed pipeline, detector crops) | YOLO11m plate detector + PaddleOCR | "
+                    f"exact plates (of {s['crop_paddle_japan_fixed']['plates']}), same crops | "
+                    f"**{s['crop_paddle_japan_fixed']['exact']}** | {s['mirage_fixed']['exact']} | "
+                    f"{timing['paddle_ocr_median_ms_per_crop']['japan'] / 1000:.1f} s | "
+                    f"{mir['mirage_fixed']['median_ms_per_crop'] / 1000:.1f} s | PaddleOCR |")
     if not rows:
         return []
     return ["## Summary", "",
@@ -100,8 +108,8 @@ def summary_section():
             "|" + "---|" * 8] + rows + [
             "", "Mirage is ahead only on recognising smoke. On every localisation task (boxes) and on plate "
             "reading it is far behind the existing models, and it is slower on this CPU in every case. "
-            "Latency is the median per image (per plate for ANPR) on CPU; Mirage's ANPR timing comes from the "
-            "Colab run.", ""]
+            "Latency is the median per image (per plate for ANPR) on CPU; Mirage's timing in the fast-plate-ocr "
+            "ANPR row comes from the Colab run, in the deployed-pipeline row from this PC.", ""]
 
 
 def anpr_section():
@@ -128,6 +136,82 @@ def anpr_section():
                    f"{float(r['char_accuracy']):.3f} | {r['empty_outputs']} | {r['valid_plate_format']} | {lat_s} |")
     out += ["", "Mirage latency is from the Colab run; fast-plate-ocr and EasyOCR were timed on this PC's CPU.", ""]
     return out
+
+
+def _pipeline_results():
+    """Plate-free summaries written by run_paddle_pipeline.py / run_anpr_pipeline.py (None if not run)."""
+    pl = RESULTS / "anpr" / "pipeline" / "paddle_local" / "summary.json"
+    mi = RESULTS / "anpr" / "pipeline" / "pipeline" / "summary.json"
+    if not (pl.exists() and mi.exists()):
+        return None
+    p, m = json.loads(pl.read_text()), json.loads(mi.read_text())
+    return p["models"], p["timing"], m["models"]
+
+
+PIPELINE_ROWS = [  # (key in paddle_local summary, label, where timing comes from)
+    ("full_pipeline_fixed", "Deployed pipeline end-to-end (YOLO11m detector + PaddleOCR), plate-fixed", "full"),
+    ("full_pipeline_raw", "Deployed pipeline end-to-end, raw text", "full"),
+    ("crop_paddle_japan_fixed", "PaddleOCR on the detector crop, plate-fixed", "paddle"),
+    ("crop_paddle_japan_raw", "PaddleOCR on the detector crop, raw text", "paddle"),
+    ("fast_plate_ocr_fixed", "fast-plate-ocr on the same detector crop, plate-fixed", "fast_plate_ocr"),
+    ("fast_plate_ocr_raw", "fast-plate-ocr on the same detector crop, raw text", "fast_plate_ocr"),
+    ("easyocr_fixed", "EasyOCR on the same detector crop, plate-fixed", "easyocr"),
+    ("easyocr_raw", "EasyOCR on the same detector crop, raw text", "easyocr"),
+    ("mirage_fixed", "Mirage on the same detector crop, plate-fixed", "mirage"),
+    ("mirage_raw", "Mirage on the same detector crop, raw text", "mirage"),
+]
+
+
+def _ms(x):
+    return f"{x / 1000:.1f} s / crop" if x >= 1000 else f"{x:.0f} ms / crop"
+
+
+def anpr_pipeline_section():
+    r = _pipeline_results()
+    if not r:
+        return [], []
+    s, timing, mir = r
+    lat = {"full": f"{timing['full_pipeline_median_ms_per_image_wall'] / 1000:.1f} s / image",
+           "paddle": _ms(timing["paddle_ocr_median_ms_per_crop"]["japan"])}
+    for name in ("mirage", "fast_plate_ocr", "easyocr"):
+        if f"{name}_fixed" in mir:
+            lat[name] = _ms(mir[f"{name}_fixed"]["median_ms_per_crop"])
+            s = {**s, f"{name}_fixed": mir[f"{name}_fixed"], f"{name}_raw": mir[f"{name}_raw"]}
+    out = ["## ANPR — deployed pipeline vs. Mirage on the detector's plate crops", "",
+           "The deployed pipeline (`india_paddle_lib_cpu/app/anpr.py`, run unchanged: YOLO11m plate detector "
+           "at 640 px, conf 0.25, then PaddleOCR 3.x on `frame[y1:y2, x1:x2]`) was re-run on this PC. Mirage, "
+           "fast-plate-ocr and EasyOCR were given **exactly the same detector crop** PaddleOCR reads (no padding, no resizing; never the "
+           "full frame). Scored on the 65 verified plates; every miss is split into *detector missed* "
+           "(no box with IoU ≥ 0.5) vs *OCR misread*.", "",
+           "| Setup | Exact (of 65) | Within 1 char | Detector missed | OCR misread | Empty reads | CER | Median latency |",
+           "|" + "---|" * 8]
+    csv_rows = []
+    for key, label, t in PIPELINE_ROWS:
+        if key not in s:
+            continue
+        v = s[key]
+        out.append(f"| {label} | {v['exact']} | {v['within_1_char']} | {v['wrong_detector_missed']} | "
+                   f"{v['wrong_ocr_misread']} | {v['empty_reads']} | {v['mean_cer']:.3f} | {lat[t]} |")
+        csv_rows.append([key, label, v["plates"], v["exact"], v["within_1_char"], v["wrong_detector_missed"],
+                         v["wrong_ocr_misread"], v["empty_reads"], v["mean_cer"], lat[t]])
+    out += ["",
+            f"- **Mirage reads {s['mirage_fixed']['exact']}/65 plates on the same crops where PaddleOCR reads "
+            f"{s['crop_paddle_japan_fixed']['exact']}/65**, and it is slower per crop.",
+            "- Ranking on identical crops (plate-fixed, exact of 65): PaddleOCR "
+            f"{s['crop_paddle_japan_fixed']['exact']} > fast-plate-ocr {s.get('fast_plate_ocr_fixed', {}).get('exact', '–')} "
+            f"> EasyOCR {s.get('easyocr_fixed', {}).get('exact', '–')} > Mirage {s['mirage_fixed']['exact']}. "
+            "fast-plate-ocr is by far the fastest but reads under half as many plates as PaddleOCR.",
+            f"- The plate-format fix lifts PaddleOCR from {s['crop_paddle_japan_raw']['exact']} to "
+            f"{s['crop_paddle_japan_fixed']['exact']} exact; the deployed code only does `strip()`.",
+            "- `lang=\"japan\"` (deployed) and `lang=\"en\"` load the same PP-OCRv6 models in PaddleOCR 3.8 and "
+            "give identical results.",
+            "- The 3 *detector missed* plates in the end-to-end run are an artefact of this test: only annotated "
+            "copies of the frames exist, and painting out the drawn boxes lowers the detector's score below 0.25 "
+            "(the original deployed run found all 65, scores 0.54–0.65 for these 3).",
+            "- Caveats: the 65 plate boxes were annotated from this detector's own output, so detector recall is "
+            "optimistic; PaddleOCR 3.8.0 / PaddlePaddle 3.2.2 here may differ from the deployed versions.",
+            f"- Timing: {timing['machine']}.", ""]
+    return out, csv_rows
 
 
 def main():
@@ -243,6 +327,14 @@ def main():
             w.writerows(box_rows)
 
     md += [""] + anpr_section()
+    pipe_md, pipe_rows = anpr_pipeline_section()
+    md += pipe_md
+    if pipe_rows:  # aggregate counts only, no plate numbers
+        with open(RESULTS / "anpr" / "anpr_pipeline_summary.csv", "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(["setup", "description", "n_plates", "exact", "within_1_char", "detector_missed",
+                        "ocr_misread", "empty_reads", "mean_cer", "median_latency"])
+            w.writerows(pipe_rows)
     (RESULTS / "COMPARISON.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 

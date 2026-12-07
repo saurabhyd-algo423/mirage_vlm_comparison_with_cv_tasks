@@ -10,6 +10,7 @@ vision-language model, against the computer-vision models already used in the Ak
 | 3 | Mobile phone detection | YOLO11s (`mobile_poc/.../phone_detect_v2/weights/best.pt`) | 100 images, 113 boxes |
 | 4 | Fire & smoke | YOLOv11-cls and SigLIP2 classifiers (pretrained, Hugging Face) | 150 images |
 | 5 | ANPR (number-plate reading) | fast-plate-ocr and EasyOCR (open source) | 65 annotated plates |
+| 6 | ANPR, deployed pipeline | YOLO11m plate detector + PaddleOCR (`india_paddle_lib_cpu/`) | same 65 plates, read from the detector's crops |
 
 Every model runs on the **same images**, on the **same machine (Windows, CPU only, 8 threads, no GPU)**, and is
 scored by the **same evaluation code**, so the numbers can be compared directly.
@@ -49,10 +50,12 @@ scored by the **same evaluation code**, so the numbers can be compared directly.
 | Gate open / closed | accuracy | **0.997** | 0.477 | – | 1.1 s | Existing (YOLO) |
 | Fire & smoke | mean F1 (fire + smoke) | 0.422 | **0.620** | 51 ms | 1.2 s | Mirage for smoke, YOLOv11-cls for fire |
 | ANPR | exact plates (of 65) | **23** | 10 | 39 ms | 11.5 s | Existing (fast-plate-ocr) |
+| ANPR, deployed pipeline (same detector crops) | exact plates (of 65) | **56** | 11 | 1.4 s | 2.2 s | Existing (PaddleOCR) |
 
 **Bottom line**
 
 - Mirage is **far behind on every task that needs boxes** (object, PPE and phone detection) and on plate reading.
+  Given exactly the plate crops the deployed detector hands PaddleOCR, it reads 11 of 65 plates; PaddleOCR reads 56.
 - Its one strength is **recognising smoke**: 25 of 27 smoke images correct, where both fire classifiers score 0 on smoke.
 - It is **slower than the existing models in every case** on this PC, even though its weights are much smaller,
   because it writes its answer out token by token instead of predicting all boxes in one pass.
@@ -109,6 +112,7 @@ call (~1.1 s on CPU).
 mirage_experiments/
 ├── README.md                     ← this file
 ├── .venv/                        Python 3.11 virtual environment (not for sharing)
+├── .venv_paddle/                 separate environment for PaddleOCR (deployed ANPR pipeline only)
 │
 ├── benchmark/                    all benchmark code
 │   ├── common.py                 datasets, Mirage name→class mapping, shared detection metrics
@@ -117,6 +121,9 @@ mirage_experiments/
 │   ├── run_firesmoke.py          YOLOv11-cls, SigLIP2, Mirage on fire & smoke
 │   ├── run_anpr_ocr.py           fast-plate-ocr + EasyOCR on the ANPR plate crops
 │   ├── make_anpr_comparison.py   builds the ANPR comparison CSVs
+│   ├── run_anpr_pipeline.py      Mirage + fast-plate-ocr on the deployed detector's exact plate crops
+│   ├── run_paddle_pipeline.py    re-runs the deployed pipeline (anpr.py, unchanged) in .venv_paddle
+│   ├── split_manifest.py         split manifests, near-duplicate / leakage check, video-level phone split
 │   ├── make_report.py            builds mirage_results/COMPARISON.md and the CSVs
 │   ├── anpr_annotations.py       plate boxes copied from the ANPR notebook (private, not in the repo)
 │   ├── requirements.txt          pinned package versions
@@ -127,15 +134,22 @@ mirage_experiments/
 │   ├── detection_comparison.csv  per-class detection scores (object, PPE, phone)
 │   ├── fire_smoke_comparison.csv
 │   ├── fire_smoke_box_detection.csv
-│   ├── anpr/                     ANPR comparison CSVs
+│   ├── anpr/                     ANPR comparison CSVs; pipeline/ holds the deployed-pipeline runs
 │   └── <task>/<model>/           metrics.json, predictions.json, Mirage raw_outputs.json
 │                                 (abl_* ablation folders keep metrics.json only)
+│
+├── splits/                       split manifests
+│   ├── phone/                    current + proposed manifests, leakage_report.md, train/val/test.txt, data yaml
+│   ├── test_sets_summary.json    duplicates and distinct scenes per test set
+│   └── <task>/test_manifest.csv  per-image test manifests for the other tasks (private)
 │
 ├── object_detection/             best.onnx, data.yaml, test/images + test/labels
 ├── ppe_experiment/ppe/           best.onnx, ppe.names, Test/images + Test/labels
 ├── mobile_poc/                   train.py, runs/detect/phone_detect_v2/weights/best.pt
 ├── fire&smoke/                   input/images, input/annotations/instances.json, original notebook
-└── ANPR Benchmarking/            100 annotated images, Mirage Colab run outputs, crops/, baselines/
+├── india_paddle_lib_cpu/         deployed ANPR: anpr.onnx (YOLO11m plate detector), app/anpr.py + main.py, output/
+└── ANPR Benchmarking/            100 annotated images, Mirage Colab run outputs, crops/, baselines/,
+                                  det_crops_pipeline/ (the exact detector crops)
 ```
 
 The phone test images live **outside** this folder, in `..\mob_detection_data\og_data\test` (see
@@ -163,6 +177,16 @@ $env:CACTUS_TELEMETRY = "0"
 - **No GPU is needed.** Everything runs on CPU, so timings will differ on other machines.
 - **First runs download models from the internet:** Mirage (~22 MB), the SigLIP2 classifier (~370 MB), YOLOv11-cls,
   fast-plate-ocr and EasyOCR. If a download fails with an SSL certificate error, simply re-run the script.
+- **PaddleOCR gets its own environment** so it can't clash with the main one. Use PaddlePaddle **3.2.2**: 3.3.x
+  crashes on Windows CPU with `ConvertPirAttribute2RuntimeAttribute not support` (a oneDNN bug).
+
+  ```powershell
+  py -3.11 -m venv .venv_paddle
+  ```
+
+  ```powershell
+  .venv_paddle\Scripts\python -m pip install paddleocr==3.8.0 paddlepaddle==3.2.2 onnxruntime opencv-python
+  ```
 - **Windows symlink warning:** Hugging Face may warn that it can't use symlinks on Windows. This is harmless; it only
   uses a little more disk space.
 
@@ -253,6 +277,43 @@ Mirage's ANPR results come from the Colab notebook run in `ANPR Benchmarking/` (
 To add another plate reader, save its output as `ANPR Benchmarking/baselines/<model_name>.csv` with columns
 `image_name, box_number, predicted_text` (plus `ms` for timing), then re-run `make_anpr_comparison.py`.
 
+### ANPR — deployed pipeline vs. Mirage
+
+Run the Mirage side first (it writes the exact detector crops), then the deployed pipeline in its own environment:
+
+```powershell
+.venv\Scripts\python benchmark\run_anpr_pipeline.py --crop-mode pipeline --models paddle mirage fast_plate_ocr easyocr
+```
+
+```powershell
+.venv_paddle\Scripts\python benchmark\run_paddle_pipeline.py
+```
+
+`--crop-mode shrunk_upscaled` repeats the Mirage run on the older notebook-style crops instead (small margin removed,
+upscaled to 480 px); it scored about the same (10 vs 11 exact).
+
+### Split manifests and leakage check
+
+```powershell
+.venv\Scripts\python benchmark\split_manifest.py phone
+```
+
+```powershell
+.venv\Scripts\python benchmark\split_manifest.py tests
+```
+
+**`phone`:**
+- **Manifests:** writes one row per image (split, source video, frame, SHA-256, perceptual hash, box count and size)
+  for the current split and for a proposed video-level split.
+- **Leakage report:** counts exact duplicates, near-duplicates (dHash distance ≤ 6) and same-video neighbouring
+  frames across splits.
+- **Proposed split:** whole videos are assigned to train / val / test, and similar shots are kept together. `hp_` /
+  `mp_` / `lp_` are collections of unrelated stills, so they are spread ~70/15/15 still by still.
+- **Training files:** writes `train.txt` / `val.txt` / `test.txt` and `data_video_split.yaml` for YOLO training,
+  without copying any images. The `.txt` files hold absolute paths, so re-run the script on another machine.
+
+**`tests`:** writes a test manifest for every other task, plus a count of duplicates and distinct scenes.
+
 ### Build the report
 
 ```powershell
@@ -270,6 +331,8 @@ This only reads results, so it's always safe to re-run.
 | Mirage, PPE or phones (60–100 images) | 2–6 min |
 | Fire & smoke, all three models | ~5 min |
 | ANPR baselines | ~2 min |
+| ANPR deployed pipeline + Mirage on its crops | ~5 min each |
+| Split manifests (phone + test sets) | ~3 min |
 
 ---
 
@@ -313,7 +376,22 @@ using `extract(form={gate: enum[open, closed]})`, and compares against the class
 - **`_plate_fixed` variants** apply an Indian plate-format correction to every model's output, explained in
   [section 7](#7-metrics-explained).
 - **For Mirage**, the corrected result also **joins all of its text pieces in reading order**. The notebook kept only
-  pieces containing digits, which threw away correct reads such as `KL` `22` `G` `6688`.
+  pieces containing digits, which threw away correct reads such as `KL` `07` `AB` `1234` (made-up example).
+
+### ANPR — deployed pipeline
+
+- **The pipeline runs unchanged:** `india_paddle_lib_cpu/app/anpr.py` finds plates with the YOLO11m detector
+  (`anpr.onnx`, 640 px, conf 0.25, NMS 0.45) and passes PaddleOCR the raw box `frame[y1:y2, x1:x2]`, with no padding,
+  no resizing, and `strip()` as the only clean-up.
+- **Mirage, fast-plate-ocr and EasyOCR get exactly that crop**, never the full frame. The script checks that every crop is the detector box's
+  exact size.
+- **Every miss is split in two:** *detector missed* means no detector box overlaps the plate by IoU ≥ 0.5; *OCR
+  misread* means the box was found but the text is wrong.
+- **Two PaddleOCR numbers are reported:**
+  - **end to end:** detector + OCR on the whole frame;
+  - **OCR only:** PaddleOCR on the same crops Mirage read, which compares the two readers directly.
+- **Overlays:** only annotated copies of the frames exist (the pipeline drew a green box and its text on each plate).
+  Those drawings are painted out before anything runs.
 
 ---
 
@@ -355,7 +433,7 @@ using `extract(form={gate: enum[open, closed]})`, and compares against the class
 | **Valid plate format** | Output matches the Indian plate pattern. |
 
 **Plate-format correction (`_plate_fixed`).** Indian plates follow `STATE (2 letters) + RTO (1–2 digits) + SERIES
-(0–3 letters) + NUMBER (1–4 digits)`, e.g. `KL 01 BN 8858`. The correction finds the split of the OCR text that fits
+(0–3 letters) + NUMBER (1–4 digits)`, e.g. `KL 07 AB 1234` (made-up). The correction finds the split of the OCR text that fits
 this pattern with the fewest look-alike swaps (O↔0, I↔1, B↔8, S↔5, Z↔2, G↔6), using only valid state codes.
 
 - It **never uses the correct answer**, so it works the same on live footage.
@@ -379,6 +457,16 @@ this pattern with the fewest look-alike swaps (O↔0, I↔1, B↔8, S↔5, Z↔2
 | `mirage_results/<task>/mirage/raw_outputs.json` | Mirage's untouched output for every image |
 | `ANPR Benchmarking/crops/` | The 65 plate crops all ANPR models read |
 | `ANPR Benchmarking/baselines/*.csv` | fast-plate-ocr and EasyOCR readings |
+| `mirage_results/anpr/anpr_pipeline_summary.csv` | Deployed pipeline vs. Mirage: exact, within 1 char, detector missed, OCR misread, CER, latency (counts only, no plate numbers) |
+| `mirage_results/anpr/pipeline/pipeline/` | Mirage, fast-plate-ocr and EasyOCR on the exact detector crops: `per_plate.csv` (private), `summary.json` |
+| `mirage_results/anpr/pipeline/paddle_local/` | Deployed pipeline re-run on this PC: `per_plate.csv` (private), `summary.json`, `full_pipeline_predictions.json` |
+| `ANPR Benchmarking/det_crops_pipeline/` | The exact detector crops PaddleOCR and Mirage both read |
+| `splits/phone/manifest_current.csv` | Phone dataset as currently split: file, split, source video, frame, size, boxes, hard-negative flag, SHA-256, dHash |
+| `splits/phone/manifest_proposed.csv` | Same, with the proposed video-level split and the group each image belongs to |
+| `splits/phone/leakage_report.md` | Leakage numbers and per-source tables for both splits, plus caveats |
+| `splits/phone/{train,val,test}.txt`, `data_video_split.yaml` | Proposed split, ready for `yolo detect train data=...` (local paths) |
+| `splits/test_sets_summary.json` | Per test set: images, exact duplicates, near-duplicate pairs, distinct scenes |
+| `splits/<task>/test_manifest.csv` | Per-image test manifest for object detection, PPE, fire & smoke, ANPR (private) |
 
 ---
 
@@ -396,12 +484,37 @@ These affect how earlier results should be read.
    perfectly on people. Check that `object_detection/test` was not drawn from the same video frames as training.
 4. **The original `mobile_poc/test` was incomplete and mismatched.** It had 27 images and 25 labels, but only 4 file
    names paired up, so it was removed. The full 100-image test split in `..\mob_detection_data\og_data\test` is used
-   instead. `phone_detect_v2` was
-   trained on that dataset, and none of its test images appear in train or val.
+   instead. `phone_detect_v2` was trained on that dataset. No test file is copied byte for byte into train or val,
+   but the split was random per frame, so the test set leaks heavily (issue 10).
 5. **The ANPR notebook discarded part of Mirage's output.** When Mirage split a plate into pieces, the notebook kept
-   only pieces with digits, e.g. `KL` `22` `G` `6688` → `226688`. Joining all pieces in reading order raised Mirage
+   only pieces with digits, e.g. `KL` `07` `AB` `1234` → `071234` (made-up example). Joining all pieces in reading order raised Mirage
    from 8 to 10 exact plates.
 6. **The fire & smoke test set has no normal images.** So it measures missed hazards, not false alarms.
+7. **The ANPR plate boxes come from the deployed detector itself.** They match its boxes almost pixel for pixel, so
+   "the detector found 65/65" is optimistic. A fair detector score needs plates labelled independently, including
+   any the detector misses.
+8. **Only annotated copies of the ANPR frames exist.** Painting out the drawn boxes drops 3 plates below the detector's
+   0.25 threshold in the re-run (the original deployed run found them at 0.54–0.65). `20230515_125709 - Copy.jpg` is a
+   byte-identical duplicate that the original run skipped; its original's result is used.
+9. **The deployed code uses `lang="japan"` for PaddleOCR.** In PaddleOCR 3.8 it loads the same PP-OCRv6 models as
+   `lang="en"`, with identical results. The deployed device may run a different version.
+10. **The phone test set leaks into training** (`splits/phone/leakage_report.md`).
+    - **Why:** `og_data` was split randomly per frame, so frames from the same video land in train, val and test.
+    - **Size:**
+      - 49 of the 100 test images have a near-duplicate in train or val;
+      - 35 have a frame of the same video one frame away (57 within 25 frames);
+      - 1,007 near-duplicate pairs cross the splits.
+    - **Effect:** the phone scores (recall 0.54 etc.) are optimistic for new footage.
+    - **Fix:** a video-level split with zero cross-split near-duplicates is proposed in `splits/phone/`.
+    - **Correction:** an earlier count of "74 adjacent frames" wrongly treated `hp_`/`mp_`/`lp_` ids as video frames.
+11. **The phone dataset has no hard negatives.** Every one of the 1,256 images contains a phone, so false alarms on
+    phone-free frames can't be measured.
+12. **Test sets have far fewer independent scenes than images** (`splits/test_sets_summary.json`):
+    - **Bank site:** 369 frames fall into **12** near-duplicate clusters, roughly one per fixed camera view.
+    - **PPE:** 60 images fall into **16** clusters, and **7** are byte-identical duplicates of other test images.
+    - **Fire & smoke** (144 of 150) and **ANPR** (99 of 100) are mostly distinct.
+
+    Treat bank-site and PPE scores as coming from about a dozen views, not hundreds of samples.
 
 ---
 
@@ -411,7 +524,9 @@ These affect how earlier results should be read.
   would likely be faster on its target hardware.
 - **YOLO timings are pessimistic:** they go through Ultralytics' per-image `predict()`, including image loading.
   Calling ONNX Runtime directly would be faster.
-- **Mirage's ANPR timings** come from the Colab run, not this PC.
+- **Mirage's ANPR timings** in the first ANPR comparison come from the Colab run; in the deployed-pipeline
+  comparison everything was timed on this PC.
+- **PaddleOCR 3.8.0 / PaddlePaddle 3.2.2** were used here; the deployed versions are unknown and may read differently.
 - **Mirage's name mapping is hand-written.** A Mirage name not in the synonym lists is ignored. The most frequent
   unmapped names are listed in the report, and none of them look like missed matches.
 - **Small test sets:** PPE has 60 images and ANPR 65 plates, and some classes have 1–2 boxes, so small differences
@@ -424,8 +539,9 @@ These affect how earlier results should be read.
 ## 11. Recommendations and next steps
 
 1. **Keep the existing YOLO detectors** for object, PPE and phone detection. Mirage isn't close on any of them.
-2. **Use fast-plate-ocr for ANPR, and fine-tune it** on your Kerala/Indian plates. Even the best model reads only 23
-   of 65 plates exactly out of the box, and its training code is open (MIT licence).
+2. **Keep the deployed PaddleOCR pipeline for ANPR, and add the plate-format correction.** On the detector's crops it
+   reads 56 of 65 plates exactly with the correction, against 45 without it (the deployed code only does `strip()`).
+   On the same crops fast-plate-ocr (24), EasyOCR (17) and Mirage (11) are well behind. Confirm the PaddleOCR version on the device.
 3. **Try Mirage as a second stage, not a detector:**
    - **YOLO + Mirage on crops:** YOLO finds the people, then Mirage answers yes/no questions on each crop
      (helmet? harness?). This would also give the "No-Helmet"-style classes Mirage can't produce as boxes.
@@ -433,8 +549,11 @@ These affect how earlier results should be read.
 4. **To speed Mirage up:** request only the sections and fields you need, lower `max_objects` / `max_tokens`, resize
    large images, use `extract()` for yes/no decisions, and call Mirage only on frames a cheap model has flagged.
 5. **Fix the test data:**
-   - add normal (no fire/smoke) frames to the fire & smoke set, to measure false alarms;
-   - check the object-detection test set for overlap with training.
+   - retrain the phone model on the video-level split (`splits/phone/data_video_split.yaml`) and re-score it;
+   - add phone-free hard negatives to every phone split, and normal (no fire/smoke) frames to the fire & smoke set,
+     to measure false alarms;
+   - split the bank-site and PPE data by camera, and check the bank-site test set against its training data (the
+     training images aren't on this PC).
 6. **Re-test Mirage on its target hardware** (a phone or Apple-silicon Mac) if on-device deployment is the goal.
 
 ---
@@ -447,4 +566,5 @@ These affect how earlier results should be read.
 | Ultralytics (YOLO training and inference) | **AGPL-3.0**: review before closed-source deployment |
 | fast-plate-ocr | MIT |
 | EasyOCR | Apache 2.0 |
+| PaddleOCR / PaddlePaddle | Apache 2.0 |
 | SigLIP2 fire classifier | see its Hugging Face model card |

@@ -12,8 +12,9 @@ All models run on the same machine, CPU only (Windows, 8 threads), scored by the
 | Gate open / closed | YOLO (best.onnx) | accuracy | **0.997** | 0.477 | – | 1109 ms | YOLO |
 | Fire & smoke (classification) | YOLOv11-cls | mean F1 (fire + smoke) | 0.422 | **0.620** | 51 ms | 1151 ms | Mirage on smoke, YOLOv11-cls on fire |
 | ANPR (plate reading) | fast-plate-ocr | exact plates (of 65) | **23** | 10 | 39 ms | 11.5 s | fast-plate-ocr |
+| ANPR (deployed pipeline, detector crops) | YOLO11m plate detector + PaddleOCR | exact plates (of 65), same crops | **56** | 11 | 1.4 s | 2.2 s | PaddleOCR |
 
-Mirage is ahead only on recognising smoke. On every localisation task (boxes) and on plate reading it is far behind the existing models, and it is slower on this CPU in every case. Latency is the median per image (per plate for ANPR) on CPU; Mirage's ANPR timing comes from the Colab run.
+Mirage is ahead only on recognising smoke. On every localisation task (boxes) and on plate reading it is far behind the existing models, and it is slower on this CPU in every case. Latency is the median per image (per plate for ANPR) on CPU; Mirage's timing in the fast-plate-ocr ANPR row comes from the Colab run, in the deployed-pipeline row from this PC.
 
 ## Object detection (best.onnx, YOLOv10m per its metadata)
 
@@ -132,4 +133,29 @@ All models read the same crops (built exactly as in `ANPR Benchmarking/Untitled1
 | fast_plate_ocr_plate_fixed | 23 | 33 | 0.199 | 0.801 | 0 | 52 | 39 ms |
 
 Mirage latency is from the Colab run; fast-plate-ocr and EasyOCR were timed on this PC's CPU.
+
+## ANPR — deployed pipeline vs. Mirage on the detector's plate crops
+
+The deployed pipeline (`india_paddle_lib_cpu/app/anpr.py`, run unchanged: YOLO11m plate detector at 640 px, conf 0.25, then PaddleOCR 3.x on `frame[y1:y2, x1:x2]`) was re-run on this PC. Mirage, fast-plate-ocr and EasyOCR were given **exactly the same detector crop** PaddleOCR reads (no padding, no resizing; never the full frame). Scored on the 65 verified plates; every miss is split into *detector missed* (no box with IoU ≥ 0.5) vs *OCR misread*.
+
+| Setup | Exact (of 65) | Within 1 char | Detector missed | OCR misread | Empty reads | CER | Median latency |
+|---|---|---|---|---|---|---|---|
+| Deployed pipeline end-to-end (YOLO11m detector + PaddleOCR), plate-fixed | 48 | 50 | 3 | 14 | 1 | 0.152 | 1.6 s / image |
+| Deployed pipeline end-to-end, raw text | 39 | 44 | 3 | 23 | 1 | 0.231 | 1.6 s / image |
+| PaddleOCR on the detector crop, plate-fixed | 56 | 58 | 0 | 9 | 1 | 0.077 | 1.4 s / crop |
+| PaddleOCR on the detector crop, raw text | 45 | 50 | 0 | 20 | 1 | 0.166 | 1.4 s / crop |
+| fast-plate-ocr on the same detector crop, plate-fixed | 24 | 33 | 0 | 41 | 0 | 0.202 | 28 ms / crop |
+| fast-plate-ocr on the same detector crop, raw text | 21 | 37 | 0 | 44 | 0 | 0.202 | 28 ms / crop |
+| EasyOCR on the same detector crop, plate-fixed | 17 | 32 | 0 | 48 | 2 | 0.276 | 549 ms / crop |
+| EasyOCR on the same detector crop, raw text | 12 | 25 | 0 | 53 | 2 | 0.323 | 549 ms / crop |
+| Mirage on the same detector crop, plate-fixed | 11 | 12 | 0 | 54 | 12 | 0.674 | 2.2 s / crop |
+| Mirage on the same detector crop, raw text | 7 | 10 | 0 | 58 | 12 | 0.716 | 2.2 s / crop |
+
+- **Mirage reads 11/65 plates on the same crops where PaddleOCR reads 56/65**, and it is slower per crop.
+- Ranking on identical crops (plate-fixed, exact of 65): PaddleOCR 56 > fast-plate-ocr 24 > EasyOCR 17 > Mirage 11. fast-plate-ocr is by far the fastest but reads under half as many plates as PaddleOCR.
+- The plate-format fix lifts PaddleOCR from 45 to 56 exact; the deployed code only does `strip()`.
+- `lang="japan"` (deployed) and `lang="en"` load the same PP-OCRv6 models in PaddleOCR 3.8 and give identical results.
+- The 3 *detector missed* plates in the end-to-end run are an artefact of this test: only annotated copies of the frames exist, and painting out the drawn boxes lowers the detector's score below 0.25 (the original deployed run found all 65, scores 0.54–0.65 for these 3).
+- Caveats: the 65 plate boxes were annotated from this detector's own output, so detector recall is optimistic; PaddleOCR 3.8.0 / PaddlePaddle 3.2.2 here may differ from the deployed versions.
+- Timing: Intel Core i5-1135G7, 4C/8T, 7.8 GB RAM, Windows 11, CPU only.
 

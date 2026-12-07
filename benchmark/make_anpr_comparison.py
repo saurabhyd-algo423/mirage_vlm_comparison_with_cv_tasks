@@ -97,7 +97,7 @@ def plate_fix(text):
 def rejoin(lines):
     """Join ALL of Mirage's text pieces in reading order (rows by vertical centre for two-line
     plates, then left to right) and drop the 'IND' badge. The notebook instead kept only
-    pieces containing digits, which turned ['KL','22','G','6688'] into '226688'."""
+    pieces containing digits, which turned ['KL','07','AB','1234'] into '071234' (made-up example)."""
     pieces = sorted(lines, key=lambda t: ((t["bbox"][1] + t["bbox"][3]) / 2, t["bbox"][0]))
     rows = []
     for t in pieces:

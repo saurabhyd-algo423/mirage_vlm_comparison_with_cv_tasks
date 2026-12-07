@@ -1,0 +1,34 @@
+{
+  "current_split": {
+    "n_images": 1256,
+    "n_test": 100,
+    "cross_split_near_duplicate_pairs": 1007,
+    "test_images_with_near_duplicate_in_train_or_val": 49,
+    "test_images_with_same_video_frame_within_1": 35,
+    "test_images_with_same_video_frame_within_25": 57,
+    "videos_in_more_than_one_split": [
+      "Amazing_Top_Texting_and_Walking_Fails_Compila",
+      "Are_Smartphones_Causing_More_Pedestrian_Death",
+      "Pedestrian_Road_Safety_Video_-_Get_Your_Head_",
+      "video_dataset_Crowd-Free-Stock-SnapYT.App_(2)",
+      "video_dataset_People-Walking-Past-SnapYT.App",
+      "video_dataset_Walking-Talking-and-SnapYT.App"
+    ],
+    "sources_only_in_test": []
+  },
+  "proposed_split": {
+    "n_images": 1256,
+    "n_test": 268,
+    "cross_split_near_duplicate_pairs": 0,
+    "test_images_with_near_duplicate_in_train_or_val": 0,
+    "test_images_with_same_video_frame_within_1": 0,
+    "test_images_with_same_video_frame_within_25": 0,
+    "videos_in_more_than_one_split": [],
+    "sources_only_in_test": [
+      "Amazing_Top_Texting_and_Walking_Fails_Compila"
+    ]
+  },
+  "n_groups": 461,
+  "hard_negatives": 0,
+  "near_dup_threshold": 6
+}

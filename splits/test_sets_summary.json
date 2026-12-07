@@ -1,0 +1,26 @@
+{
+  "object_detection": {
+    "images": 369,
+    "exact_duplicate_files": 0,
+    "near_dup_pairs": 8447,
+    "distinct_scenes": 12
+  },
+  "ppe": {
+    "images": 60,
+    "exact_duplicate_files": 7,
+    "near_dup_pairs": 714,
+    "distinct_scenes": 16
+  },
+  "fire_smoke": {
+    "images": 150,
+    "exact_duplicate_files": 0,
+    "near_dup_pairs": 6,
+    "distinct_scenes": 144
+  },
+  "anpr": {
+    "images": 100,
+    "exact_duplicate_files": 1,
+    "near_dup_pairs": 1,
+    "distinct_scenes": 99
+  }
+}

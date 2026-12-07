@@ -1,0 +1,11 @@
+setup,description,n_plates,exact,within_1_char,detector_missed,ocr_misread,empty_reads,mean_cer,median_latency
+full_pipeline_fixed,"Deployed pipeline end-to-end (YOLO11m detector + PaddleOCR), plate-fixed",65,48,50,3,14,1,0.152,1.6 s / image
+full_pipeline_raw,"Deployed pipeline end-to-end, raw text",65,39,44,3,23,1,0.231,1.6 s / image
+crop_paddle_japan_fixed,"PaddleOCR on the detector crop, plate-fixed",65,56,58,0,9,1,0.077,1.4 s / crop
+crop_paddle_japan_raw,"PaddleOCR on the detector crop, raw text",65,45,50,0,20,1,0.166,1.4 s / crop
+fast_plate_ocr_fixed,"fast-plate-ocr on the same detector crop, plate-fixed",65,24,33,0,41,0,0.202,28 ms / crop
+fast_plate_ocr_raw,"fast-plate-ocr on the same detector crop, raw text",65,21,37,0,44,0,0.202,28 ms / crop
+easyocr_fixed,"EasyOCR on the same detector crop, plate-fixed",65,17,32,0,48,2,0.276,549 ms / crop
+easyocr_raw,"EasyOCR on the same detector crop, raw text",65,12,25,0,53,2,0.323,549 ms / crop
+mirage_fixed,"Mirage on the same detector crop, plate-fixed",65,11,12,0,54,12,0.674,2.2 s / crop
+mirage_raw,"Mirage on the same detector crop, raw text",65,7,10,0,58,12,0.716,2.2 s / crop
