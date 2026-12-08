@@ -47,6 +47,7 @@ scored by the **same evaluation code**, so the numbers can be compared directly.
 | Object detection | mAP50 | **0.874** | 0.068 | 810 ms | 1.3 s | Existing (YOLO) |
 | PPE detection | mAP50 (classes Mirage can name) | **0.781** | 0.200 | 615 ms | 1.4 s | Existing (YOLO) |
 | Mobile phone detection | mAP50 | **0.560** | 0.058 | 585 ms | 3.6 s | Existing (YOLO) |
+| Mobile phones with SAHI tiling (640 px tiles) | mAP50 | **0.518** | 0.062 | 3.2 s | 14.9 s | Existing (YOLO, without SAHI) |
 | Gate open / closed | accuracy | **0.997** | 0.477 | – | 1.1 s | Existing (YOLO) |
 | Fire & smoke | mean F1 (fire + smoke) | 0.422 | **0.620** | 51 ms | 1.2 s | Mirage for smoke, YOLOv11-cls for fire |
 | ANPR | exact plates (of 65) | **23** | 10 | 39 ms | 11.5 s | Existing (fast-plate-ocr) |
@@ -124,6 +125,7 @@ mirage_experiments/
 │   ├── run_anpr_pipeline.py      Mirage + fast-plate-ocr on the deployed detector's exact plate crops
 │   ├── run_paddle_pipeline.py    re-runs the deployed pipeline (anpr.py, unchanged) in .venv_paddle
 │   ├── split_manifest.py         split manifests, near-duplicate / leakage check, video-level phone split
+│   ├── run_sahi.py               SAHI tiled inference for phones: YOLO and Mirage, recall by phone size
 │   ├── make_report.py            builds mirage_results/COMPARISON.md and the CSVs
 │   ├── anpr_annotations.py       plate boxes copied from the ANPR notebook (private, not in the repo)
 │   ├── requirements.txt          pinned package versions
@@ -292,6 +294,30 @@ Run the Mirage side first (it writes the exact detector crops), then the deploye
 `--crop-mode shrunk_upscaled` repeats the Mirage run on the older notebook-style crops instead (small margin removed,
 upscaled to 480 px); it scored about the same (10 vs 11 exact).
 
+### Mobile phones with SAHI (tiled inference)
+
+```powershell
+.venv\Scripts\python benchmark\run_sahi.py --model yolo --tag yolo_sahi_noslice --slice 0
+.venv\Scripts\python benchmark\run_sahi.py --model yolo --tag yolo_sahi_640
+.venv\Scripts\python benchmark\run_sahi.py --model yolo --tag yolo_sahi_640_slices_only --no-full
+.venv\Scripts\python benchmark\run_sahi.py --model yolo --tag yolo_sahi_480 --slice 480
+.venv\Scripts\python benchmark\run_sahi.py --model mirage --tag mirage_sahi_640
+.venv\Scripts\python benchmark\run_sahi.py --size-report
+```
+
+- Each frame is cut into overlapping tiles (default 640 px, overlap 0.2). The detector runs on every tile and, unless
+  `--no-full`, once on the whole frame; boxes are merged with SAHI's GREEDYNMM (IOS ≥ 0.5).
+- Mirage gets the same tiles, with the same keywords and default threshold as its plain run.
+- `--size-report` adds recall by phone size (tiny < 24 px, small 24–64 px, larger > 64 px at the 960 px model input)
+  to every phone run's `metrics.json`, including the plain YOLO and Mirage runs.
+- Uses `sahi==0.14.2` (in `benchmark\requirements.txt`).
+
+**Result:** SAHI does not help the phone YOLO model on this test set: mAP50 drops from 0.560 to 0.518 and it is
+about 5–10× slower. Only 29 of 113 phones are under 64 px at the model input, and SAHI doesn't find more of them.
+Tiles without the whole-frame pass are much worse (mAP50 0.208), because big phones get cut in half. For Mirage,
+SAHI finds small phones it missed before (9 of 27, from 0), but adds about three times as many false boxes; mAP50
+stays at 0.06 and it takes ~15 s per image.
+
 ### Split manifests and leakage check
 
 ```powershell
@@ -333,6 +359,8 @@ This only reads results, so it's always safe to re-run.
 | ANPR baselines | ~2 min |
 | ANPR deployed pipeline + Mirage on its crops | ~5 min each |
 | Split manifests (phone + test sets) | ~3 min |
+| YOLO + SAHI on phones (per config) | 5–10 min |
+| Mirage + SAHI on phones | ~25 min |
 
 ---
 
@@ -459,6 +487,7 @@ this pattern with the fewest look-alike swaps (O↔0, I↔1, B↔8, S↔5, Z↔2
 | `ANPR Benchmarking/baselines/*.csv` | fast-plate-ocr and EasyOCR readings |
 | `mirage_results/anpr/anpr_pipeline_summary.csv` | Deployed pipeline vs. Mirage: exact, within 1 char, detector missed, OCR misread, CER, latency (counts only, no plate numbers) |
 | `mirage_results/anpr/pipeline/pipeline/` | Mirage, fast-plate-ocr and EasyOCR on the exact detector crops: `per_plate.csv` (private), `summary.json` |
+| `mirage_results/mobile/{yolo,mirage}_sahi_*/` | SAHI runs: `metrics.json` (with SAHI settings and `recall_by_size`), `predictions.json` |
 | `mirage_results/anpr/pipeline/paddle_local/` | Deployed pipeline re-run on this PC: `per_plate.csv` (private), `summary.json`, `full_pipeline_predictions.json` |
 | `ANPR Benchmarking/det_crops_pipeline/` | The exact detector crops PaddleOCR and Mirage both read |
 | `splits/phone/manifest_current.csv` | Phone dataset as currently split: file, split, source video, frame, size, boxes, hard-negative flag, SHA-256, dHash |
@@ -539,6 +568,8 @@ These affect how earlier results should be read.
 ## 11. Recommendations and next steps
 
 1. **Keep the existing YOLO detectors** for object, PPE and phone detection. Mirage isn't close on any of them.
+   Don't add SAHI to the phone model for now: on this test set it lowers mAP50 (0.560 → 0.518) and is 5–10× slower.
+   Re-check it if far-away phones (under ~30 px) become a real use case, ideally with a test set that has more of them.
 2. **Keep the deployed PaddleOCR pipeline for ANPR, and add the plate-format correction.** On the detector's crops it
    reads 56 of 65 plates exactly with the correction, against 45 without it (the deployed code only does `strip()`).
    On the same crops fast-plate-ocr (24), EasyOCR (17) and Mirage (11) are well behind. Confirm the PaddleOCR version on the device.

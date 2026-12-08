@@ -40,6 +40,7 @@ PyYAML==6.0.4
 regex==2026.11.25
 requests==2.34.2
 safetensors==0.8.0
+sahi==0.14.2
 sympy==1.14.0
 tokenizers==0.21.4
 torch==2.15.0

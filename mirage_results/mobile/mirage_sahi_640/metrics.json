@@ -1,0 +1,84 @@
+{
+  "task": "mobile",
+  "model": "mirage_sahi_640",
+  "sahi": {
+    "slice_px": 640,
+    "overlap": 0.2,
+    "full_frame_pass": true,
+    "merge": "GREEDYNMM, IOS >= 0.5",
+    "yolo_conf_floor": null,
+    "median_regions_per_image": 9.0
+  },
+  "timing_cpu": {
+    "n_images": 100,
+    "mean_latency_ms": 21521.19861100065,
+    "median_latency_ms": 14916.122149999865,
+    "fps": 0.046465813455615144
+  },
+  "all_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.061749940211412446,
+        "map50_95": 0.021928355951088906,
+        "precision": 0.216,
+        "recall": 0.23893805309734514,
+        "f1": 0.226890756302521,
+        "conf": 0.401,
+        "n_gt": 113,
+        "tp": 27,
+        "fp": 98
+      }
+    },
+    "mean": {
+      "map50": 0.061749940211412446,
+      "map50_95": 0.021928355951088906,
+      "precision": 0.216,
+      "recall": 0.23893805309734514,
+      "f1": 0.226890756302521
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.061749940211412446,
+        "map50_95": 0.021928355951088906,
+        "precision": 0.216,
+        "recall": 0.23893805309734514,
+        "f1": 0.226890756302521,
+        "conf": 0.401,
+        "n_gt": 113,
+        "tp": 27,
+        "fp": 98
+      }
+    },
+    "mean": {
+      "map50": 0.061749940211412446,
+      "map50_95": 0.021928355951088906,
+      "precision": 0.216,
+      "recall": 0.23893805309734514,
+      "f1": 0.226890756302521
+    }
+  },
+  "recall_by_size": {
+    "threshold": 0.401,
+    "bins": {
+      "tiny (<24 px at model input)": {
+        "n_gt": 2,
+        "found": 0,
+        "recall": 0.0
+      },
+      "small (24-64 px)": {
+        "n_gt": 27,
+        "found": 9,
+        "recall": 0.333
+      },
+      "medium/large (>64 px)": {
+        "n_gt": 84,
+        "found": 18,
+        "recall": 0.214
+      }
+    }
+  }
+}

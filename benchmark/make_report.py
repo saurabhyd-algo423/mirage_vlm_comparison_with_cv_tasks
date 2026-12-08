@@ -214,6 +214,52 @@ def anpr_pipeline_section():
     return out, csv_rows
 
 
+SAHI_RUNS = [  # (folder under mirage_results/mobile, label)
+    ("yolo", "YOLO, whole frame (plain Ultralytics, conf 0.001)"),
+    ("yolo_sahi_noslice", "YOLO, whole frame (through SAHI, conf 0.01)"),
+    ("yolo_sahi_640", "YOLO + SAHI, 640 px tiles + whole-frame pass"),
+    ("yolo_sahi_640_slices_only", "YOLO + SAHI, 640 px tiles only"),
+    ("yolo_sahi_480", "YOLO + SAHI, 480 px tiles + whole-frame pass"),
+    ("mirage", "Mirage, whole frame"),
+    ("mirage_sahi_640", "Mirage + SAHI, 640 px tiles + whole-frame pass"),
+]
+
+
+def sahi_section():
+    runs = [(t, label, load("mobile", t)) for t, label in SAHI_RUNS]
+    runs = [r for r in runs if r[2]]
+    if not any(t.endswith(("640", "480", "only")) for t, _, _ in runs):
+        return [], []
+    bins = None
+    out = ["## Mobile phones with SAHI (Slicing Aided Hyper Inference)", "",
+           "SAHI cuts each frame into overlapping tiles (overlap 0.2), runs the detector on every tile — and, unless "
+           "noted, once on the whole frame so big phones aren't cut in half — then merges the boxes (GREEDYNMM, "
+           "IOS ≥ 0.5). Small phones are seen at a larger scale, at the cost of one detector pass per tile. Same 100 "
+           "test images and scoring as above. *Recall by size* uses each phone's longest side after the frame is "
+           "resized to the model's 960 px input, at the run's best-F1 threshold.", "",
+           "| Run | mAP50 | mAP50-95 | P | R | found / missed / wrong (of 113) | Tiny (<24 px) | Small (24–64 px) | "
+           "Medium/large (>64 px) | Regions per image | Median latency |", "|" + "---|" * 11]
+    rows = []
+    for t, label, m in runs:
+        c = m["all_classes"]["classes"]["phone"]
+        rb = m.get("recall_by_size", {}).get("bins", {})
+        sz = [f"{v['found']}/{v['n_gt']}" for v in rb.values()] if rb else ["–"] * 3
+        regions = m.get("sahi", {}).get("median_regions_per_image") or 1
+        lat = m["timing_cpu"]["median_latency_ms"]
+        lat_s = f"{lat / 1000:.1f} s" if lat >= 1000 else f"{lat:.0f} ms"
+        out.append(f"| {label} | {f(c['map50'])} | {f(c['map50_95'])} | {f(c['precision'])} | {f(c['recall'])} | "
+                   f"{c['tp']} / {c['n_gt'] - c['tp']} / {c['fp']} | " + " | ".join(sz) +
+                   f" | {regions:.0f} | {lat_s} |")
+        if t not in ("yolo", "mirage"):  # plain runs are already in detection_comparison.csv
+            rows.append(["mobile", t, "phone", c["n_gt"], c["tp"], c["n_gt"] - c["tp"], c["fp"],
+                         round(c["conf"], 4) if c.get("conf") is not None else "N/A"] +
+                        [round(c[k], 4) for k in ("map50", "map50_95", "precision", "recall", "f1")])
+    out += ["", "Notes: the phone test set leaks into training (see `splits/phone/leakage_report.md`), so absolute "
+            "numbers are optimistic for every run; the comparison between runs still holds. Latency is per image "
+            "on this PC's CPU and grows with the number of tiles (large 4000 px frames need ~40).", ""]
+    return out, rows
+
+
 def main():
     md = ["# Mirage vs. pretrained baselines", "",
           "All models run on the same machine, CPU only (Windows, 8 threads), scored by the same code "
@@ -229,6 +275,9 @@ def main():
         lines, rows = detection_section(task, title)
         md += lines
         det_rows += rows
+    sahi_md, sahi_rows = sahi_section()
+    md += sahi_md
+    det_rows += sahi_rows
     g = load("object_detection", "gate_state")
     if g:
         md += ["## Gate open / closed as an image-level question",

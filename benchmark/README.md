@@ -55,3 +55,13 @@ against; `mobile_poc\test` only holds a partial, mismatched copy). YOLO runs at 
 `.venv_paddle` = separate env with `paddleocr==3.8.0 paddlepaddle==3.2.2 onnxruntime opencv-python`
 (PaddlePaddle 3.3.x crashes on Windows CPU in oneDNN).
 
+## Mobile phones with SAHI (tiled inference)
+```powershell
+.venv\Scripts\python benchmark\run_sahi.py --model yolo --tag yolo_sahi_640                 # 640 px tiles + whole-frame pass
+.venv\Scripts\python benchmark\run_sahi.py --model yolo --tag yolo_sahi_640_slices_only --no-full
+.venv\Scripts\python benchmark\run_sahi.py --model yolo --tag yolo_sahi_480 --slice 480
+.venv\Scripts\python benchmark\run_sahi.py --model yolo --tag yolo_sahi_noslice --slice 0   # same model through SAHI, no tiles
+.venv\Scripts\python benchmark\run_sahi.py --model mirage --tag mirage_sahi_640
+.venv\Scripts\python benchmark\run_sahi.py --size-report                                   # recall by phone size, all runs
+```
+Same test set and scoring as run_detection.py. Needs `sahi==0.14.2`.

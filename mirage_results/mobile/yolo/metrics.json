@@ -52,5 +52,25 @@
       "recall": 0.5398230088495575,
       "f1": 0.6387434554973821
     }
+  },
+  "recall_by_size": {
+    "threshold": 0.4256473183631897,
+    "bins": {
+      "tiny (<24 px at model input)": {
+        "n_gt": 2,
+        "found": 1,
+        "recall": 0.5
+      },
+      "small (24-64 px)": {
+        "n_gt": 27,
+        "found": 14,
+        "recall": 0.519
+      },
+      "medium/large (>64 px)": {
+        "n_gt": 84,
+        "found": 46,
+        "recall": 0.548
+      }
+    }
   }
 }

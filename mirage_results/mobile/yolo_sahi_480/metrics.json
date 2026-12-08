@@ -1,0 +1,84 @@
+{
+  "task": "mobile",
+  "model": "yolo_sahi_480",
+  "sahi": {
+    "slice_px": 480,
+    "overlap": 0.2,
+    "full_frame_pass": true,
+    "merge": "GREEDYNMM, IOS >= 0.5",
+    "yolo_conf_floor": 0.01,
+    "median_regions_per_image": 14.5
+  },
+  "timing_cpu": {
+    "n_images": 100,
+    "mean_latency_ms": 8606.471509000037,
+    "median_latency_ms": 5601.19245000169,
+    "fps": 0.11619163544017673
+  },
+  "all_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.519226349340681,
+        "map50_95": 0.35503394854793063,
+        "precision": 0.7794117647058824,
+        "recall": 0.4690265486725664,
+        "f1": 0.5856353591160222,
+        "conf": 0.6945145726203918,
+        "n_gt": 113,
+        "tp": 53,
+        "fp": 15
+      }
+    },
+    "mean": {
+      "map50": 0.519226349340681,
+      "map50_95": 0.35503394854793063,
+      "precision": 0.7794117647058824,
+      "recall": 0.4690265486725664,
+      "f1": 0.5856353591160222
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.519226349340681,
+        "map50_95": 0.35503394854793063,
+        "precision": 0.7794117647058824,
+        "recall": 0.4690265486725664,
+        "f1": 0.5856353591160222,
+        "conf": 0.6945145726203918,
+        "n_gt": 113,
+        "tp": 53,
+        "fp": 15
+      }
+    },
+    "mean": {
+      "map50": 0.519226349340681,
+      "map50_95": 0.35503394854793063,
+      "precision": 0.7794117647058824,
+      "recall": 0.4690265486725664,
+      "f1": 0.5856353591160222
+    }
+  },
+  "recall_by_size": {
+    "threshold": 0.6945145726203918,
+    "bins": {
+      "tiny (<24 px at model input)": {
+        "n_gt": 2,
+        "found": 0,
+        "recall": 0.0
+      },
+      "small (24-64 px)": {
+        "n_gt": 27,
+        "found": 11,
+        "recall": 0.407
+      },
+      "medium/large (>64 px)": {
+        "n_gt": 84,
+        "found": 42,
+        "recall": 0.5
+      }
+    }
+  }
+}

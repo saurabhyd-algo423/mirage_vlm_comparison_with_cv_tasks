@@ -1,0 +1,84 @@
+{
+  "task": "mobile",
+  "model": "yolo_sahi_640_slices_only",
+  "sahi": {
+    "slice_px": 640,
+    "overlap": 0.2,
+    "full_frame_pass": false,
+    "merge": "GREEDYNMM, IOS >= 0.5",
+    "yolo_conf_floor": 0.01,
+    "median_regions_per_image": 8.0
+  },
+  "timing_cpu": {
+    "n_images": 100,
+    "mean_latency_ms": 4556.043660000214,
+    "median_latency_ms": 2934.5925499983423,
+    "fps": 0.21948867803429983
+  },
+  "all_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.20793994029503715,
+        "map50_95": 0.11864885807212551,
+        "precision": 0.32608695652173914,
+        "recall": 0.26548672566371684,
+        "f1": 0.2926829268292683,
+        "conf": 0.3408474624156952,
+        "n_gt": 113,
+        "tp": 30,
+        "fp": 62
+      }
+    },
+    "mean": {
+      "map50": 0.20793994029503715,
+      "map50_95": 0.11864885807212551,
+      "precision": 0.32608695652173914,
+      "recall": 0.26548672566371684,
+      "f1": 0.2926829268292683
+    }
+  },
+  "mirage_comparable_classes": {
+    "classes": {
+      "phone": {
+        "class_id": 0,
+        "map50": 0.20793994029503715,
+        "map50_95": 0.11864885807212551,
+        "precision": 0.32608695652173914,
+        "recall": 0.26548672566371684,
+        "f1": 0.2926829268292683,
+        "conf": 0.3408474624156952,
+        "n_gt": 113,
+        "tp": 30,
+        "fp": 62
+      }
+    },
+    "mean": {
+      "map50": 0.20793994029503715,
+      "map50_95": 0.11864885807212551,
+      "precision": 0.32608695652173914,
+      "recall": 0.26548672566371684,
+      "f1": 0.2926829268292683
+    }
+  },
+  "recall_by_size": {
+    "threshold": 0.3408474624156952,
+    "bins": {
+      "tiny (<24 px at model input)": {
+        "n_gt": 2,
+        "found": 0,
+        "recall": 0.0
+      },
+      "small (24-64 px)": {
+        "n_gt": 27,
+        "found": 6,
+        "recall": 0.222
+      },
+      "medium/large (>64 px)": {
+        "n_gt": 84,
+        "found": 24,
+        "recall": 0.286
+      }
+    }
+  }
+}

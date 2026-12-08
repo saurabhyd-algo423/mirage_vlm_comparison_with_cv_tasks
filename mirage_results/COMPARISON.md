@@ -67,6 +67,22 @@ Mirage object names that did not map to any class (most frequent): shelving unit
 
 Mirage object names that did not map to any class (most frequent): man (83), car (52), person (36), woman (33), logo (26), tree (21), hand (19), building (17), crowd (13), window (13), chair (13), text overlay (11), sign (11), text (11), wall (11)
 
+## Mobile phones with SAHI (Slicing Aided Hyper Inference)
+
+SAHI cuts each frame into overlapping tiles (overlap 0.2), runs the detector on every tile — and, unless noted, once on the whole frame so big phones aren't cut in half — then merges the boxes (GREEDYNMM, IOS ≥ 0.5). Small phones are seen at a larger scale, at the cost of one detector pass per tile. Same 100 test images and scoring as above. *Recall by size* uses each phone's longest side after the frame is resized to the model's 960 px input, at the run's best-F1 threshold.
+
+| Run | mAP50 | mAP50-95 | P | R | found / missed / wrong (of 113) | Tiny (<24 px) | Small (24–64 px) | Medium/large (>64 px) | Regions per image | Median latency |
+|---|---|---|---|---|---|---|---|---|---|---|
+| YOLO, whole frame (plain Ultralytics, conf 0.001) | 0.560 | 0.385 | 0.782 | 0.540 | 61 / 52 / 17 | 1/2 | 14/27 | 46/84 | 1 | 585 ms |
+| YOLO, whole frame (through SAHI, conf 0.01) | 0.579 | 0.392 | 0.833 | 0.531 | 60 / 53 / 12 | 1/2 | 13/27 | 46/84 | 1 | 315 ms |
+| YOLO + SAHI, 640 px tiles + whole-frame pass | 0.518 | 0.358 | 0.800 | 0.460 | 52 / 61 / 13 | 0/2 | 11/27 | 41/84 | 9 | 3.2 s |
+| YOLO + SAHI, 640 px tiles only | 0.208 | 0.119 | 0.326 | 0.265 | 30 / 83 / 62 | 0/2 | 6/27 | 24/84 | 8 | 2.9 s |
+| YOLO + SAHI, 480 px tiles + whole-frame pass | 0.519 | 0.355 | 0.779 | 0.469 | 53 / 60 / 15 | 0/2 | 11/27 | 42/84 | 14 | 5.6 s |
+| Mirage, whole frame | 0.058 | 0.018 | 0.333 | 0.150 | 17 / 96 / 34 | 0/2 | 0/27 | 17/84 | 1 | 3.6 s |
+| Mirage + SAHI, 640 px tiles + whole-frame pass | 0.062 | 0.022 | 0.216 | 0.239 | 27 / 86 / 98 | 0/2 | 9/27 | 18/84 | 9 | 14.9 s |
+
+Notes: the phone test set leaks into training (see `splits/phone/leakage_report.md`), so absolute numbers are optimistic for every run; the comparison between runs still holds. Latency is per image on this PC's CPU and grows with the number of tiles (large 4000 px frames need ~40).
+
 ## Gate open / closed as an image-level question
 
 Mirage does not localise the gates as objects (box AP = 0), so this asks each model whether the gate is open or closed on the 300 test frames that show one gate state (GT: 143 open, 157 closed). YOLO = class of its top-scoring gate box; Mirage = `extract(form={gate: enum[open, closed]})` on the whole frame.
